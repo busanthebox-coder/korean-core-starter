@@ -1,11 +1,12 @@
-const CACHE_VERSION = 'kcs-pwa-099193ca273f';
+const CACHE_VERSION = 'kcs-pwa-67f367f9fcc3';
 const PRECACHE_URLS = [
   ".",
   "404.html",
-  "assets/App-BL6h33FH.css",
-  "assets/App-e7DOCPZF.js",
-  "assets/index-BG1YTym7.js",
-  "assets/index-Cd1Exfud.css",
+  "assets/App-EIfdzuM1.css",
+  "assets/App-e9zmyZw2.js",
+  "assets/index-B17vrOTg.js",
+  "assets/index-BEjp112L.css",
+  "assets/tabler-icons-Cu4HpS_F.woff2",
   "assets/vendor-IyN17Iu6.js",
   "data/app-core.9cc2c027.json",
   "data/app-expressions.87a51151.json",
@@ -22,9 +23,8 @@ const PRECACHE_URLS = [
   "og.png"
 ];
 const EXTERNAL_STYLESHEETS = [
-  'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css',
+  'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css',
   'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Gowun+Batang:wght@400;700&display=swap',
-  'https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css',
 ];
 
 function scopeUrl(path) {
