@@ -1,9 +1,8 @@
 const CACHE_VERSION = '__KCS_CACHE_VERSION__';
 const PRECACHE_URLS = __KCS_PRECACHE_MANIFEST__;
 const EXTERNAL_STYLESHEETS = [
-  'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css',
+  'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css',
   'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Gowun+Batang:wght@400;700&display=swap',
-  'https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css',
 ];
 
 function scopeUrl(path) {

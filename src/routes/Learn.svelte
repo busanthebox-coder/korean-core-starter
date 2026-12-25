@@ -1,8 +1,8 @@
 <script>
   import { onMount } from 'svelte';
   import { push } from 'svelte-spa-router';
-  import { chapters, entriesVersion, findEntry, findGrammar, findReader, readers } from '../lib/data.js';
-  import { ensureSection } from '../lib/dataLoader.js';
+  import { chapters, coreReady, entriesVersion, findEntry, findGrammar, findReader, readers } from '../lib/data.js';
+  import { dataState, ensureSection, loadBoot } from '../lib/dataLoader.js';
   import {
     lessonProgress,
     markOrientationDone,
@@ -32,6 +32,7 @@
   import OrientationPlayer from '../lib/components/OrientationPlayer.svelte';
   import ReadingRoom from '../lib/components/ReadingRoom.svelte';
   import Onboarding from '../lib/components/Onboarding.svelte';
+  import DataWait from '../lib/components/DataWait.svelte';
 
   export let params = {};
 
@@ -65,29 +66,44 @@
     reader = null;
     requestedReaderId = '';
   }
-  async function openChapter(nextChapter) {
+  // Runs `open` once its data is in, unless the learner has moved on meanwhile.
+  // A failed download leaves the waiting screen up with its "Try again" button.
+  let openRequest = 0;
+  async function openWhen(load, open) {
+    const request = ++openRequest;
     loadingLessonData = true;
-    await ensureSection('words');
-    clearSelection();
-    chapter = nextChapter;
+    try {
+      await load();
+    } catch {
+      return;
+    }
+    if (request !== openRequest) return;
     loadingLessonData = false;
-    show('chapter');
-  }
-  async function openPack(nextPack) {
-    loadingLessonData = true;
-    await Promise.all([ensureSection('words'), ensureSection('expressions')]);
     clearSelection();
-    pack = nextPack;
-    loadingLessonData = false;
-    show('pack');
+    open();
   }
-  function openCheckpoint(nextCheckpoint) { clearSelection(); checkpoint = nextCheckpoint; show('checkpoint'); }
-  function openReader(nextReader) { clearSelection(); reader = nextReader; requestedReaderId = nextReader?.id || ''; show('reader'); }
+  const loadCore = () => ($coreReady ? null : loadBoot());
+  function openChapter(nextChapter) {
+    openWhen(() => ensureSection('words'), () => { chapter = nextChapter; show('chapter'); });
+  }
+  function openPack(nextPack) {
+    openWhen(
+      () => Promise.all([ensureSection('words'), ensureSection('expressions')]),
+      () => { pack = nextPack; show('pack'); }
+    );
+  }
+  function openCheckpoint(nextCheckpoint) { openWhen(loadCore, () => { checkpoint = nextCheckpoint; show('checkpoint'); }); }
+  function openReader(nextReader) { openReaderId(nextReader?.id || ''); }
+  function openReaderId(id) {
+    openWhen(loadCore, () => { reader = findReader(id); requestedReaderId = id; show('reader'); });
+  }
   function openOrientation() { clearSelection(); show('orientation'); }
   function openHangul() { clearSelection(); show('hangul'); }
-  function openGrammar() { clearSelection(); show('grammar'); }
+  function openGrammar() { openWhen(loadCore, () => show('grammar')); }
   function back() {
     const returningChapterId = chapter?.id || null;
+    openRequest += 1;
+    loadingLessonData = false;
     clearSelection();
     show('path');
     returnHighlightChapterId = returningChapterId;
@@ -110,10 +126,7 @@
     forcePlacement = false;
     const requestedReader = search.get('reader');
     if (requestedReader) {
-      clearSelection();
-      requestedReaderId = requestedReader;
-      reader = findReader(requestedReader);
-      show('reader');
+      openReaderId(requestedReader);
       return;
     }
     const requested = params.chapter || search.get('chapter');
@@ -237,7 +250,9 @@
   <Onboarding {chapters} startWithPlacement={forcePlacement} onClose={closeOnboarding} onStartChapter={startOnboardingChapter} />
 {/if}
 
-{#if view === 'path'}
+{#if loadingLessonData}
+  <DataWait error={$dataState.error} />
+{:else if view === 'path'}
   <LearnPathView
     onOpenChapter={openChapter}
     onOpenPack={openPack}
@@ -269,8 +284,6 @@
     onComplete={() => { markOrientationDone(); back(); }}
     onOpenChapter={openOrientationChapter}
   />
-{:else if loadingLessonData}
-  <section class="learn"><p class="loading">Loading lesson data...</p></section>
 {:else if view === 'chapter' && chapter}
   <LessonPlayer
     {chapter}
@@ -323,5 +336,4 @@
   .back { align-self: start; padding: 7px 14px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-weight: 800; }
   .back:hover { background: var(--border); }
   .sub-h1 { font-family: var(--serif-ko); font-size: 30px; font-weight: 600; }
-  .loading { margin: 0; color: var(--ink-3); font-size: 12px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
 </style>

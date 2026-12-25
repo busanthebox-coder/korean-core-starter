@@ -1,5 +1,8 @@
 import './styles/tokens.css';
+import './styles/icons.css';
+import { installHomeData } from './lib/data.js';
 import { loadBoot, prefetchAll } from './lib/dataLoader.js';
+import { registerPwa } from './lib/pwa.js';
 
 const target = document.getElementById('app');
 
@@ -18,11 +21,15 @@ function renderBootError(error) {
 
 async function start() {
   try {
-    await loadBoot();
+    const home = document.getElementById('home-data');
+    if (home) installHomeData(JSON.parse(home.textContent));
+    else await loadBoot();
     const { default: App } = await import('./App.svelte');
     const app = new App({ target });
     target.classList.add('ready');
-    prefetchAll();
+    // The rest of the data follows once the home is on screen. The service worker
+    // copies the whole app for offline use, so it waits until the lessons are in.
+    loadBoot().then(prefetchAll).catch(() => {}).then(() => registerPwa()).catch(() => {});
     return app;
   } catch (error) {
     target.classList.add('ready');

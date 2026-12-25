@@ -125,7 +125,7 @@ export async function ensureSection(name) {
 }
 
 export function prefetchAll() {
-  void ensureSection('words').catch((error) => console.warn('Word prefetch failed', error));
+  return ensureSection('words').catch((error) => console.warn('Word prefetch failed', error));
 }
 
 setSectionResolver(ensureSection);

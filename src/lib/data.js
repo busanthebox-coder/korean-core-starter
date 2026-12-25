@@ -13,12 +13,15 @@ const SECTION_KEYS = {
 
 export const entries = [];
 export const entriesVersion = writable(0);
+// False while only the small home payload is in (see homeData.js).
+export const coreReady = writable(false);
 
 let byId = new Map();
 let rootsByEntryId = new Map();
 let clusterByEntryId = new Map();
 let clustersByHangul = new Map();
 let sectionResolver = null;
+let homeItems = new Map();
 
 export let vocabPacks = [];
 export let readers = [];
@@ -125,8 +128,12 @@ export function validateVocabPackItems(pack, lookup = byId) {
   });
 }
 
+// Screens opened from the home payload already hold its chapter and reader
+// objects, so the full data is poured into those same objects.
+const adopt = (item) => (homeItems.has(item.id) ? Object.assign(homeItems.get(item.id), item) : item);
+
 function installCoreSurfaces(core) {
-  chapters = (core.course?.chapters || []).slice().sort((a, b) =>
+  chapters = (core.course?.chapters || []).map(adopt).sort((a, b) =>
     curriculumSortValue(a) - curriculumSortValue(b) || a.number - b.number
   );
   curriculumGuide = core.course?.curriculumGuide || [];
@@ -136,7 +143,7 @@ function installCoreSurfaces(core) {
   guideTracks = core.guide?.tracks || [];
   dialogues = core.dialogues?.dialogues || [];
   conversations = core.conversations?.conversations || [];
-  readers = (core.readers || []).slice().sort((a, b) =>
+  readers = (core.readers || []).map(adopt).sort((a, b) =>
     (READER_LEVEL_ORDER[a.level] || 99) - (READER_LEVEL_ORDER[b.level] || 99) ||
     String(a.id || '').localeCompare(String(b.id || ''))
   );
@@ -164,6 +171,8 @@ function coreEntries(core) {
 }
 
 export function resetDataForTest() {
+  coreReady.set(false);
+  homeItems = new Map();
   entries.splice(0, entries.length);
   byId = new Map();
   rootsByEntryId = new Map();
@@ -185,6 +194,12 @@ export function resetDataForTest() {
   notifyEntriesChanged();
 }
 
+export function installHomeData(home) {
+  installCoreSurfaces({ course: { chapters: home.chapters }, readers: home.readers });
+  vocabPacks = home.vocabPacks;
+  homeItems = new Map([...chapters, ...readers].map((item) => [item.id, item]));
+}
+
 export function installBootData({ core, index }) {
   entries.splice(0, entries.length);
   installCoreSurfaces(core);
@@ -202,6 +217,8 @@ export function installBootData({ core, index }) {
   rebuildById();
   refreshLevels();
   installVocabPacks(core);
+  homeItems = new Map();
+  coreReady.set(true);
   notifyEntriesChanged();
 }
 

@@ -1,0 +1,48 @@
+/* Tabler Icons 3.31.0 (MIT, https://github.com/tabler/tabler-icons), cut down to the
+   43 icons this app uses. The full font is 820 KB. To add an icon, subset the original
+   font again with the new code point and add its rule here; icons.test.js checks the list. */
+@font-face{font-family:"tabler-icons";font-style:normal;font-weight:400;font-display:block;src:url("./tabler-icons.woff2") format("woff2")}
+.ti{font-family:"tabler-icons" !important;speak:none;font-style:normal;font-weight:normal;font-variant:normal;text-transform:none;line-height:1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.ti-adjustments-horizontal:before{content:"\ec38"}
+.ti-alert-triangle:before{content:"\ea06"}
+.ti-arrow-left:before{content:"\ea19"}
+.ti-arrow-right:before{content:"\ea1f"}
+.ti-arrows-left-right:before{content:"\edb0"}
+.ti-barbell:before{content:"\eff0"}
+.ti-books:before{content:"\eff2"}
+.ti-briefcase:before{content:"\ea46"}
+.ti-building:before{content:"\ea4f"}
+.ti-building-store:before{content:"\ea4e"}
+.ti-bulb:before{content:"\ea51"}
+.ti-car:before{content:"\ebbb"}
+.ti-cards:before{content:"\f510"}
+.ti-check:before{content:"\ea5e"}
+.ti-chevron-down:before{content:"\ea5f"}
+.ti-circle:before{content:"\ea6b"}
+.ti-circle-check:before{content:"\ea67"}
+.ti-coffee:before{content:"\ef0e"}
+.ti-compass:before{content:"\ea79"}
+.ti-device-mobile:before{content:"\ea8a"}
+.ti-download:before{content:"\ea96"}
+.ti-flame:before{content:"\ec2c"}
+.ti-forms:before{content:"\ee8f"}
+.ti-home:before{content:"\eac1"}
+.ti-info-circle:before{content:"\eac5"}
+.ti-list-check:before{content:"\eb6a"}
+.ti-message-2:before{content:"\eaec"}
+.ti-message-2-heart:before{content:"\f963"}
+.ti-messages:before{content:"\eb6c"}
+.ti-microphone-2:before{content:"\ef2c"}
+.ti-pencil:before{content:"\eb04"}
+.ti-puzzle:before{content:"\eb10"}
+.ti-repeat:before{content:"\eb72"}
+.ti-scissors:before{content:"\eb1b"}
+.ti-search:before{content:"\eb1c"}
+.ti-switch-horizontal:before{content:"\eb31"}
+.ti-target-arrow:before{content:"\f51a"}
+.ti-tool:before{content:"\eb40"}
+.ti-tools-kitchen-2:before{content:"\eeff"}
+.ti-upload:before{content:"\eb47"}
+.ti-users:before{content:"\ebf2"}
+.ti-volume:before{content:"\eb51"}
+.ti-x:before{content:"\eb55"}

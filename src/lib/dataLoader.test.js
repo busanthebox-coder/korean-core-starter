@@ -2,11 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { get } from 'svelte/store';
 import appData from '../../korean/data/app-data.json';
 import {
+  chapters,
+  coreReady,
   entries,
   findEntry,
+  installHomeData,
   installStaticDataForTests,
   isFull,
+  readers,
+  vocabPacks,
 } from './data.js';
+import { homeDataFrom } from './homeData.js';
 import {
   configureDataLoaderForTest,
   dataState,
@@ -178,5 +184,24 @@ describe('dataLoader', () => {
 
     await expect(loadBoot()).rejects.toThrow(/Failed to fetch data file/);
     expect(get(dataState).error).toBeTruthy();
+  });
+
+  it('draws the home from the small payload, then fills the same chapters in', async () => {
+    const home = homeDataFrom(structuredClone(appData));
+    installHomeData(home);
+    const [first] = chapters;
+    const [firstReader] = readers;
+    expect(get(coreReady)).toBe(false);
+    expect(chapters).toHaveLength(appData.course.chapters.length);
+    expect(vocabPacks).toHaveLength(appData.vocabPacks.length);
+    expect(first.grammarNotes).toBeUndefined();
+
+    installStaticDataForTests(appData);
+
+    expect(get(coreReady)).toBe(true);
+    expect(chapters[0]).toBe(first);
+    expect(first).toEqual(appData.course.chapters.find((chapter) => chapter.id === first.id));
+    expect(readers[0]).toBe(firstReader);
+    expect(firstReader.comprehensionQuestions.length).toBeGreaterThan(0);
   });
 });

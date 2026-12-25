@@ -1,15 +1,17 @@
 <script>
-  import { onMount } from 'svelte';
   import Router, { location, push } from 'svelte-spa-router';
   import SideNav from './lib/components/SideNav.svelte';
   import BottomNav from './lib/components/BottomNav.svelte';
+  import DataWait from './lib/components/DataWait.svelte';
   import Learn from './routes/Learn.svelte';
   import Practice from './routes/Practice.svelte';
   import RedirectToSpeak from './routes/RedirectToSpeak.svelte';
   import Speak from './routes/Speak.svelte';
   import Dictionary from './routes/Dictionary.svelte';
   import Guide from './routes/Guide.svelte';
-  import { applyPwaUpdate, pwaStatus, registerPwa } from './lib/pwa.js';
+  import { applyPwaUpdate, pwaStatus } from './lib/pwa.js';
+  import { coreReady } from './lib/data.js';
+  import { dataState } from './lib/dataLoader.js';
   import { romanizationVisible, toggleRomanization } from './lib/stores.js';
 
   const routes = {
@@ -24,9 +26,8 @@
     '*': Learn,
   };
 
-  onMount(() => {
-    registerPwa();
-  });
+  // Only the Learn home can be drawn before the full data arrives.
+  $: needsCore = /^\/(practice|speak|talk|chat|conversation|dictionary|guide)/.test($location);
 
   $: if ($location) window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
 
@@ -43,7 +44,13 @@
   </header>
   <div class="body">
     <aside class="rail"><SideNav /></aside>
-    <main class="content"><Router {routes} /></main>
+    <main class="content">
+      {#if $coreReady || !needsCore}
+        <Router {routes} />
+      {:else}
+        <DataWait error={$dataState.error} />
+      {/if}
+    </main>
   </div>
   <BottomNav />
   {#if $pwaStatus.updateReady}
